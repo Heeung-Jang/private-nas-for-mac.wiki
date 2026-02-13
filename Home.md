@@ -1,49 +1,87 @@
-# Private NAS for Mac - Wiki
+# Private NAS for Mac 위키 (아주 쉬운 버전)
 
-이 문서는 `private-nas-for-mac` 저장소의 빠른 온보딩/운영/개발 참고용 위키입니다.
+안녕하세요! 👋
+이 위키는 **처음 보는 사람(초등학생도 가능)**이
+이 저장소를 **실행, 관리, 운영**할 수 있게 만든 설명서예요.
 
-## 프로젝트 개요
-Private NAS for Mac은 macOS + 외장 스토리지를 개인 클라우드처럼 사용하기 위한 self-hosted NAS 프로젝트입니다.
+---
 
-핵심 목표:
-- VPN 기반 접근 제어 (공개 인터넷 직접 노출 최소화)
-- 파일 업로드/다운로드/미리보기/관리 기능 제공
-- 운영 가시성(healthcheck, audit log, smoke/CI) 확보
+## 이 프로젝트가 뭐예요?
 
-## 아키텍처 요약
-### Backend
-- Java 25, Spring Boot 4.x
-- 구조: Hexagonal (Ports & Adapters)
-- 주요 컨텍스트: `auth`, `file`, `system`
+쉽게 말하면:
+- 내 컴퓨터(맥)에
+- 나만의 작은 클라우드(파일 보관함)를 만들고
+- 인터넷 아무나가 아니라 **VPN으로 들어온 사람만** 쓰게 하는 시스템이에요.
 
-### Frontend
-- React + TypeScript + Vite
-- React Query + Zustand
-- 관리자 페이지/파일 브라우저/작업(Task Center) UI
+---
 
-### Infra
-- Docker Compose
-- PostgreSQL
-- WireGuard(wg-easy)
+## 먼저 알아야 할 단어 5개
 
-## 실행 요약
+1. **터미널**: 명령어를 입력하는 검은 창
+2. **Docker**: 프로그램들을 상자(컨테이너)처럼 실행해주는 도구
+3. **컨테이너**: 실제로 돌아가는 앱 상자
+4. **.env 파일**: 비밀번호/설정값을 적는 비밀 메모장
+5. **VPN**: 안전한 비밀 통로
+
+---
+
+## 어디부터 시작하면 돼요?
+
+아래 순서대로만 하세요.
+
+1. [[OPS]] 먼저 읽기 (실행/운영)
+2. [[SECURITY]] 읽기 (안전하게 쓰기)
+3. 개발하려면 [[DEV]] 읽기
+
+---
+
+## 진짜 빠른 시작 (3줄)
+
 ```bash
 cp .env.example .env
 ./start.sh
-# 또는 docker-compose up -d --build
+docker-compose ps
 ```
 
-## 테스트 요약
+- 마지막 줄에서 `healthy`가 보이면 성공!
+
+---
+
+## 실행이 잘 됐는지 확인하기
+
 ```bash
-cd backend && ./gradlew test
-cd ../frontend && npm ci && npm run build
-cd .. && bash scripts/smoke_e2e.sh
+docker-compose ps
+docker-compose logs --tail=100 nas-db nas-backend nas-frontend
 ```
 
-## 분리 문서
-- [[OPS]]
-- [[DEV]]
-- [[SECURITY]]
+정상 기준:
+- nas-db: healthy
+- nas-backend: healthy
+- nas-frontend: healthy
 
-## 추가 문서
-- [[Release-Traceability-2026-02]]
+---
+
+## 자주 쓰는 페이지
+
+- [[OPS]]: 서버 운영자용 (가장 중요)
+- [[DEV]]: 코드 수정할 때
+- [[SECURITY]]: 보안 점검할 때
+- [[Release-Traceability-2026-02]]: 어떤 이슈가 어떤 PR에서 고쳐졌는지
+
+---
+
+## 문제 생기면 어떻게 해요?
+
+1. 당황하지 말기
+2. [[OPS]]의 “장애 대응 1~5단계” 따라하기
+3. 그래도 안 되면 로그 200줄 복사해서 공유하기
+
+---
+
+## 마지막 약속
+
+- `.env` 비밀번호를 절대 공개하지 않기
+- 이상하면 무조건 `docker-compose logs`부터 보기
+- 급할수록 순서대로 천천히 하기
+
+하면 됩니다. 진짜로요 👍
